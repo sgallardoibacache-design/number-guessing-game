@@ -9,14 +9,12 @@ NUMBER_OF_GUESSES=0
 echo "Enter your username:"
 read USERNAME
 
-ESCAPED_USERNAME=$(echo "$USERNAME" | sed "s/'/''/g")
-
-USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$ESCAPED_USERNAME';")
+USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME';")
 
 if [[ -z $USER_ID ]]
 then
-  $PSQL "INSERT INTO users(username) VALUES('$ESCAPED_USERNAME');" > /dev/null
-  USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$ESCAPED_USERNAME';")
+  INSERT_USER=$($PSQL "INSERT INTO users(username) VALUES('$USERNAME');")
+  USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME';")
   echo "Welcome, $USERNAME! It looks like this is your first time here."
 else
   GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM games WHERE user_id=$USER_ID;")
